@@ -137,14 +137,22 @@ inline bool ReadConfiguration(Reader &reader, ControlConfiguration &config) {
 
 } // namespace flash_detail
 
+enum class FlashConfigStatus : uint8_t {
+    LOADED = 0,
+    MISSING_MAGIC = 1,
+    INVALID_HEADER = 2,
+    INVALID_CRC = 3,
+    INVALID_PAYLOAD = 4
+};
+
 /*
  * Header (16 bytes): "K2NT", uint16 version, uint16 header size,
  * uint32 payload size, uint32 CRC32(payload). All integers are little-endian.
  * Payload structure is documented in the browser binary generator.
  */
-inline bool LoadFlashConfiguration(ControlConfiguration &destination) {
+inline FlashConfigStatus LoadFlashConfiguration(ControlConfiguration &destination) {
     const auto *base = reinterpret_cast<const uint8_t *>(kFlashConfigAddress);
-    if (std::memcmp(base, "K2NT", 4) != 0) return false;
+    if (std::memcmp(base, "K2NT", 4) != 0) return FlashConfigStatus::MISSING_MAGIC;
 
     flash_detail::Reader header(base + 4, kFlashConfigHeaderBytes - 4);
     uint16_t version, header_size;
@@ -155,16 +163,16 @@ inline bool LoadFlashConfiguration(ControlConfiguration &destination) {
         header_size != kFlashConfigHeaderBytes ||
         payload_size == 0 ||
         payload_size > kFlashConfigReservedBytes - kFlashConfigHeaderBytes)
-        return false;
+        return FlashConfigStatus::INVALID_HEADER;
 
     const uint8_t *payload = base + kFlashConfigHeaderBytes;
-    if (flash_detail::Crc32(payload, payload_size) != expected_crc) return false;
+    if (flash_detail::Crc32(payload, payload_size) != expected_crc) return FlashConfigStatus::INVALID_CRC;
 
     ControlConfiguration parsed{};
     flash_detail::Reader reader(payload, payload_size);
-    if (!flash_detail::ReadConfiguration(reader, parsed)) return false;
+    if (!flash_detail::ReadConfiguration(reader, parsed)) return FlashConfigStatus::INVALID_PAYLOAD;
     destination = parsed;
-    return true;
+    return FlashConfigStatus::LOADED;
 }
 
 } // namespace kastle2::neo_trinity
