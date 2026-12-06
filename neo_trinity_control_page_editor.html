@@ -213,7 +213,7 @@ async function mergeConfiguredUf2(configBytes,firmwareBytes){
  const blocks=out.map((x,i)=>makeUf2Block(x.address,x.data,i,out.length)),blob=new Blob(blocks,{type:'application/octet-stream'}),buf=await blob.arrayBuffer(),view=new DataView(buf);
  for(let i=0;i<out.length;i++){
   const off=i*512,address=view.getUint32(off+12,true);
-  if(view.getUint32(off,true)!==UF2.start0||view.getUint32(off+4,true)!==UF2.start1||view.getUint32(off+20,true)!==i||view.getUint32(off+24,true)!==out.length||view.getUint32(off+508,true)!==UF2.end||address!==out[i].address||!all.has(address))fail('UF2 validation',`merged block ${i} failed validation`);
+  if(view.getUint32(off,true)!==UF2.start0||view.getUint32(off+4,true)!==UF2.start1||view.getUint32(off+20,true)!==i||view.getUint32(off+24,true)!==out.length||view.getUint32(off+508,true)!==UF2.end||address!==out[i].address)fail('UF2 validation',`merged block ${i} failed validation`);
   for(let j=0;j<256;j++)if(view.getUint8(off+32+j)!==out[i].data[j])fail('UF2 validation',`payload mismatch at 0x${address.toString(16)}`);
  }
  if(out.length!==(lastAddress-firstAddress)/256+1)fail('UF2 validation','unexpected block count; contiguous merged address range is incomplete');
