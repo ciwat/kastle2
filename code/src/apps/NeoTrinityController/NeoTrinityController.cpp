@@ -6,6 +6,7 @@
 #include "NeoTrinityGeneratedConfig.hpp"
 #include "NeoTrinityFlashConfig.hpp"
 #include <algorithm>
+#include <new>
 #include "pico/stdlib.h"
 #include "common/core/Kastle2.hpp"
 
@@ -122,7 +123,10 @@ uint16_t NeoTrinityController::ApplyAttenuverter(size_t input,uint16_t knob_valu
 void NeoTrinityController::LoadDefaultConfiguration() {
     // Keep a known-good compiled configuration as the recovery path. A missing,
     // corrupt, or unsupported K2NT block must never prevent the app from starting.
-    config_ = neo_trinity::MakeGeneratedConfiguration();
+    // Construct in place: assigning from a by-value return would build a
+    // ~13.7 KB temporary on the 4 KiB stack.
+    new (&config_) neo_trinity::ControlConfiguration(
+        neo_trinity::MakeGeneratedConfiguration());
     flash_config_status_ = neo_trinity::LoadFlashConfiguration(config_);
 }
 

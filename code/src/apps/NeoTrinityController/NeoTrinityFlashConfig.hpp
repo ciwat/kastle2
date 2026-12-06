@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <new>
 #include "common/config.hpp"
 #include "NeoTrinityConfig.hpp"
 
@@ -168,7 +169,11 @@ inline FlashConfigStatus LoadFlashConfiguration(ControlConfiguration &destinatio
     const uint8_t *payload = base + kFlashConfigHeaderBytes;
     if (flash_detail::Crc32(payload, payload_size) != expected_crc) return FlashConfigStatus::INVALID_CRC;
 
-    ControlConfiguration parsed{};
+    // ControlConfiguration is ~13.7 KB, far larger than the 4 KiB per-core
+    // stacks (see memmap_kastle2.ld), so the scratch copy must live in static
+    // storage. Construct it in place to avoid a stack temporary.
+    static ControlConfiguration parsed;
+    new (&parsed) ControlConfiguration{};
     flash_detail::Reader reader(payload, payload_size);
     if (!flash_detail::ReadConfiguration(reader, parsed)) return FlashConfigStatus::INVALID_PAYLOAD;
     destination = parsed;
