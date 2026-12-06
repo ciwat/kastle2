@@ -123,7 +123,7 @@ void NeoTrinityController::LoadDefaultConfiguration() {
     // Keep a known-good compiled configuration as the recovery path. A missing,
     // corrupt, or unsupported K2NT block must never prevent the app from starting.
     config_ = neo_trinity::MakeGeneratedConfiguration();
-    flash_config_loaded_ = neo_trinity::LoadFlashConfiguration(config_);
+    flash_config_status_ = neo_trinity::LoadFlashConfiguration(config_);
 }
 
 uint8_t NeoTrinityController::ResolveAssignmentValue(
@@ -205,10 +205,17 @@ void NeoTrinityController::UpdateLeds() {
     } else {
         Kastle2::hw.SetLed(Hardware::Led::LED_1,0,0,0);
     }
-    if (!flash_config_loaded_) {
-        // Red means the external K2NT configuration was not accepted; the app
-        // is running from its compiled one-page recovery configuration.
-        Kastle2::hw.SetLed(Hardware::Led::LED_2, 255, 0, 0);
+    if (flash_config_status_ != neo_trinity::FlashConfigStatus::LOADED) {
+        // Diagnostic colors identify why the external K2NT block was rejected.
+        uint8_t red = 255, green = 0, blue = 0;
+        switch (flash_config_status_) {
+        case neo_trinity::FlashConfigStatus::MISSING_MAGIC: red = 255; green = 0; blue = 0; break; // red
+        case neo_trinity::FlashConfigStatus::INVALID_HEADER: red = 255; green = 96; blue = 0; break; // orange
+        case neo_trinity::FlashConfigStatus::INVALID_CRC: red = 255; green = 0; blue = 160; break; // magenta
+        case neo_trinity::FlashConfigStatus::INVALID_PAYLOAD: red = 255; green = 160; blue = 0; break; // amber
+        case neo_trinity::FlashConfigStatus::LOADED: break;
+        }
+        Kastle2::hw.SetLed(Hardware::Led::LED_2, red, green, blue);
     } else if (active_page_ < config_.page_count) {
         const auto &color = config_.pages[active_page_].led2_color;
         Kastle2::hw.SetLed(Hardware::Led::LED_2, color.red, color.green, color.blue);
