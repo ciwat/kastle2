@@ -17,7 +17,7 @@ inline ControlConfiguration MakeGeneratedConfiguration() {
         page.name = "Default";
         page.alias = "Default";
         page.comment = "";
-        page.led2_color = {48, 112, 196};
+        page.led2_color = {57, 120, 197};
         { // Knob 1
             auto &macro = page.knobs[0];
             macro.alias = "Mode selection";
