@@ -40,6 +40,25 @@ struct RgbColor {
     uint8_t blue = 0;
 };
 
+constexpr std::array<RgbColor, 8> kLedColorPalette{{
+    {0x39, 0x78, 0xC5}, // Blue
+    {0x8B, 0x5C, 0xC7}, // Purple
+    {0x18, 0xA2, 0xB8}, // Teal
+    {0xD9, 0x77, 0x32}, // Orange
+    {0xD6, 0x5A, 0x91}, // Pink
+    {0x5D, 0x9B, 0x65}, // Green
+    {0xC1, 0x8B, 0x36}, // Amber
+    {0x65, 0x75, 0x8B}  // Slate
+}};
+
+constexpr bool IsValidLedColor(const RgbColor &color) {
+    for (const auto &preset : kLedColorPalette) {
+        if (color.red == preset.red && color.green == preset.green &&
+            color.blue == preset.blue) return true;
+    }
+    return false;
+}
+
 /*
  * One row in a knob macro. device_index is zero-based. neo_channel is
  * the selected Neo Trinity output A-F (0-5). A/B share MIDI channel 1,
