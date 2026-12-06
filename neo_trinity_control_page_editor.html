@@ -201,15 +201,11 @@ async function mergeConfiguredUf2(configBytes,firmwareBytes){
  if(!paddedLength||paddedLength>65536)fail('K2NT config','sector-padded config must fit in reserved 64 KiB');
  const all=new Map(base);const padded=new Uint8Array(paddedLength);padded.set(configBytes);
  for(let off=0;off<paddedLength;off+=256){const address=0x10080000+off;if(all.has(address))fail('UF2 merge',`configuration overlaps firmware at 0x${address.toString(16)}`);all.set(address,padded.slice(off,off+256))}
- // Match the repository's canonical HEX merge path (srec_cat_fill.py):
- // emit a contiguous address range and fill every gap with 0x00. The RP2040
- // UF2 flashing path used by the stock build expects this merged layout.
+ // Preserve the firmware UF2's sparse address map. The earlier sparse
+ // configured exports booted; filling every gap changes the flash image
+ // substantially and is not yet validated on the device.
  const addresses=[...all.keys()].sort((a,b)=>a-b);
- const firstAddress=addresses[0],lastAddress=addresses[addresses.length-1];
- const out=[];
- for(let address=firstAddress;address<=lastAddress;address+=256){
-  out.push({address,data:all.get(address)||new Uint8Array(256)});
- }
+ const out=addresses.map(address=>({address,data:all.get(address)}));
  const blocks=out.map((x,i)=>makeUf2Block(x.address,x.data,i,out.length)),blob=new Blob(blocks,{type:'application/octet-stream'}),buf=await blob.arrayBuffer(),view=new DataView(buf);
  for(let i=0;i<out.length;i++){
   const off=i*512,address=view.getUint32(off+12,true);
@@ -225,7 +221,7 @@ async function mergeConfiguredUf2(configBytes,firmwareBytes){
   if(failed)fail('UF2 validation',`merged block ${i}: ${failed[0]} is 0x${failed[1].toString(16)}, expected 0x${failed[2].toString(16)}`);
   for(let j=0;j<256;j++)if(view.getUint8(off+32+j)!==out[i].data[j])fail('UF2 validation',`payload mismatch at 0x${address.toString(16)}`);
  }
- if(out.length!==(lastAddress-firstAddress)/256+1)fail('UF2 validation','unexpected block count; contiguous merged address range is incomplete');
+ if(out.length!==base.size+paddedLength/256)fail('UF2 validation','unexpected block count; sparse merge must contain only firmware and configuration blocks');
  return{blob,blocks:out.length,firmwareBlocks:base.size,configBytes:configBytes.length,paddedBytes:paddedLength};
 }
 $('#buildUf2').onclick=async()=>{
