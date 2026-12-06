@@ -51,6 +51,7 @@ private:
 
     neo_trinity::ControlConfiguration config_{};
     uint8_t active_page_ = 0;
+    bool flash_config_loaded_ = false;
     // Cache by physical knob, assignment slot and MIDI channel.
     uint8_t assignment_last_sent_[neo_trinity::kKnobCount]
                                  [neo_trinity::kMaxAssignmentsPerKnob][16]{};
