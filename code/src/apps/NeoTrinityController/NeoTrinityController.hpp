@@ -12,6 +12,7 @@
 #include "common/core/midi/Message.hpp"
 #include "common/dsp/math/qmath.hpp"
 #include "NeoTrinityConfig.hpp"
+#include "NeoTrinityFlashConfig.hpp"
 
 namespace kastle2 {
 class NeoTrinityController : public virtual App {
