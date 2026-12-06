@@ -7,7 +7,7 @@ The single-page browser editor is the configuration source of truth. JSON is the
 The configuration is divided into three independent layers:
 
 1. **Patch settings** — device count and first MIDI channel. Each Neo Trinity occupies three consecutive MIDI channels.
-2. **Control pages** — each page has identity, name, descriptive metadata, LED 2 RGB color, and six knob macros.
+2. **Control pages** — each page has identity, name, descriptive metadata, LED 2 color from the fixed eight-color palette, and six knob macros.
 3. **Knob macros** — each macro has an alias/comment and an ordered list of parameter assignments. Each assignment carries parameter identity/label, destination device, explicit Neo Trinity channel A–F, base CC, alias, and comment. Firmware resolves the A–F channel to a MIDI channel and CC offset.
 
 A page is a control surface layout, not a device bank. The destination device is selected independently for every parameter assignment. The old fixed bank index and global three-bit channel mask are therefore not part of the new routing model.
@@ -45,7 +45,7 @@ Page selection wraps around. SHIFT+MODE takes precedence over the SHIFT tap and 
 - LED 1 is normally off and gives brief white feedback during page navigation; page identity belongs to LED 2.
 - LED 3 retains the existing Neo Trinity mode/LFO indication unless a later UI specification changes it.
 
-LED 2 now displays the active page's configured RGB color.
+LED 2 displays the active page's configured preset color.
 
 ## Patchbay modulation
 
