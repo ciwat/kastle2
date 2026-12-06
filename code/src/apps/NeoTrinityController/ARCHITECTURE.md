@@ -41,7 +41,7 @@ Page selection wraps around. SHIFT+MODE takes precedence over the SHIFT tap and 
 
 ## LEDs
 
-- LED 2 displays the active page's configured RGB color continuously, except for brief gesture feedback if desired.
+- LED 2 displays the active page's configured preset color continuously. Only the fixed Blue, Purple, Teal, Orange, Pink, Green, Amber, and Slate palette is accepted by the editor and flash parser.
 - LED 1 is normally off and gives brief white feedback during page navigation; page identity belongs to LED 2.
 - LED 3 retains the existing Neo Trinity mode/LFO indication unless a later UI specification changes it.
 
