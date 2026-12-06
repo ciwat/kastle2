@@ -120,6 +120,7 @@ inline bool ReadConfiguration(Reader &reader, ControlConfiguration &config) {
             !reader.U8(page.led2_color.green) ||
             !reader.U8(page.led2_color.blue)) return false;
         if (page.id[0] == '\0' || page.name[0] == '\0') return false;
+        if (!IsValidLedColor(page.led2_color)) return false;
 
         for (uint8_t k = 0; k < kKnobCount; ++k) {
             KnobMacro &macro = page.knobs[k];
